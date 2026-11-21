@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fast local CI gate — mirrors the cheap parts of GitHub Actions `./gradlew check`
-# (compile + detekt + ktlint). Full Testcontainers suite stays for CI / `./gradlew check`.
+# Fast local CI gate — compile + detekt + ktlint + unit tests.
+# Full Testcontainers suite stays for CI / `./gradlew check`.
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"

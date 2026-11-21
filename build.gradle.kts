@@ -120,11 +120,25 @@ tasks.withType<Test> {
 }
 
 /**
+ * Fast tests for pre-commit: everything except `@Tag("integration")` (Testcontainers).
+ */
+tasks.register<Test>("testUnit") {
+    group = "verification"
+    description = "Unit/slice tests without Testcontainers"
+    dependsOn(tasks.compileTestKotlin)
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        excludeTags("integration")
+    }
+}
+
+/**
  * Fast local CI gate used by the git pre-commit hook.
- * Compile + static analysis only — no Testcontainers (those stay in `check` / GitHub Actions).
+ * Compile + static analysis + unit tests — no Testcontainers (those stay in `check` / CI).
  */
 tasks.register("ciLocal") {
     group = "verification"
-    description = "Compile + detekt + ktlint (no integration tests)"
-    dependsOn("compileKotlin", "compileTestKotlin", "detekt", "ktlintCheck")
+    description = "Compile + detekt + ktlint + unit tests (no Testcontainers)"
+    dependsOn("compileKotlin", "compileTestKotlin", "detekt", "ktlintCheck", "testUnit")
 }

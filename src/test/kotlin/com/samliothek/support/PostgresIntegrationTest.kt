@@ -9,6 +9,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 /**
  * Shared Postgres Testcontainers wiring. Prefer this over copy-pasting containers per class.
  */
+@IntegrationTest
 @Testcontainers
 abstract class PostgresIntegrationTest {
     companion object {

@@ -39,11 +39,12 @@ OpenAPI is public — no authentication or authorisation (deliberate).
 It will **not** fail on style issues, unsafe casts, or architecture rules — those are
 `detekt` / `ktlint` / tests. CI runs all of them via `./gradlew check`.
 
-For a fast pre-push gate (no Testcontainers):
+For a fast pre-commit gate (unit tests, no Testcontainers/Docker):
 
 ```bash
 export JAVA_HOME=$(/usr/libexec/java_home -v 24)
-./gradlew ciLocal          # compileKotlin + compileTestKotlin + detekt + ktlintCheck
+./gradlew ciLocal          # compile + detekt + ktlint + testUnit
+./gradlew check            # full suite including Testcontainers (needs Docker)
 ```
 
 Install the git pre-commit hook once (runs `ciLocal` on every commit):
