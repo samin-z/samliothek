@@ -1,7 +1,7 @@
 package com.samliothek.catalog.adapter.`in`.web
 
 import com.samliothek.catalog.domain.CatalogError
-import com.samliothek.shared.problem.Problems
+import com.samliothek.shared.problem.problemResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
@@ -20,7 +20,7 @@ internal class CatalogErrorProblemMapper : CatalogErrorMapper {
     ): ResponseEntity<ProblemDetail> =
         when (error) {
             is CatalogError.BookNotFound ->
-                problem(
+                problemResponse(
                     HttpStatus.NOT_FOUND,
                     "book-not-found",
                     "Book not found",
@@ -28,7 +28,7 @@ internal class CatalogErrorProblemMapper : CatalogErrorMapper {
                     instance,
                 )
             is CatalogError.DuplicateIsbn ->
-                problem(
+                problemResponse(
                     HttpStatus.CONFLICT,
                     "duplicate-isbn",
                     "Duplicate ISBN",
@@ -36,7 +36,7 @@ internal class CatalogErrorProblemMapper : CatalogErrorMapper {
                     instance,
                 )
             is CatalogError.CopyNotFound ->
-                problem(
+                problemResponse(
                     HttpStatus.NOT_FOUND,
                     "copy-not-found",
                     "Copy not found",
@@ -44,7 +44,7 @@ internal class CatalogErrorProblemMapper : CatalogErrorMapper {
                     instance,
                 )
             is CatalogError.CopyNotAvailable ->
-                problem(
+                problemResponse(
                     HttpStatus.CONFLICT,
                     "copy-not-available",
                     "Copy not available",
@@ -52,15 +52,4 @@ internal class CatalogErrorProblemMapper : CatalogErrorMapper {
                     instance,
                 )
         }
-
-    private fun problem(
-        status: HttpStatus,
-        typeSlug: String,
-        title: String,
-        detail: String,
-        instance: String,
-    ): ResponseEntity<ProblemDetail> =
-        ResponseEntity
-            .status(status)
-            .body(Problems.of(status.value(), typeSlug, title, detail, instance))
 }

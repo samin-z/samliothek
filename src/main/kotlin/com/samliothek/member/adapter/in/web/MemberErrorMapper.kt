@@ -1,7 +1,7 @@
 package com.samliothek.member.adapter.`in`.web
 
 import com.samliothek.member.domain.MemberError
-import com.samliothek.shared.problem.Problems
+import com.samliothek.shared.problem.problemResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
@@ -20,7 +20,7 @@ internal class MemberErrorProblemMapper : MemberErrorMapper {
     ): ResponseEntity<ProblemDetail> =
         when (error) {
             is MemberError.NotFound ->
-                problem(
+                problemResponse(
                     HttpStatus.NOT_FOUND,
                     "member-not-found",
                     "Member not found",
@@ -28,7 +28,7 @@ internal class MemberErrorProblemMapper : MemberErrorMapper {
                     instance,
                 )
             is MemberError.DuplicateEmail ->
-                problem(
+                problemResponse(
                     HttpStatus.CONFLICT,
                     "duplicate-email",
                     "Duplicate email",
@@ -36,15 +36,4 @@ internal class MemberErrorProblemMapper : MemberErrorMapper {
                     instance,
                 )
         }
-
-    private fun problem(
-        status: HttpStatus,
-        typeSlug: String,
-        title: String,
-        detail: String,
-        instance: String,
-    ): ResponseEntity<ProblemDetail> =
-        ResponseEntity
-            .status(status)
-            .body(Problems.of(status.value(), typeSlug, title, detail, instance))
 }
