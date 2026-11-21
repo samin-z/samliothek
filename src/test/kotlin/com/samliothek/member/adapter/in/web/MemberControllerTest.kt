@@ -128,13 +128,13 @@ class MemberControllerTest {
                 tier = MembershipTier.STANDARD,
                 joinedOn = LocalDate.of(2026, 1, 15),
             )
-        given(listMembers.list(any())).willReturn(MemberPage(items = listOf(member), page = 0, size = 20))
+        given(listMembers.list(any())).willReturn(MemberPage(items = listOf(member), page = 1, size = 20))
 
         mockMvc
             .perform(get("/api/members"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].name").value("Sam"))
-            .andExpect(jsonPath("$.page").value(0))
+            .andExpect(jsonPath("$.page").value(1))
             .andExpect(jsonPath("$.size").value(20))
     }
 

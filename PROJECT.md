@@ -477,7 +477,7 @@ the whole build.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/books` | Register a book (title-level record) |
-| `GET` | `/api/books?query=&page=0&size=20` | List / search by title or author |
+| `GET` | `/api/books?query=&page=1&size=20` | List / search by title or author |
 | `GET` | `/api/books/{bookId}` | Single book |
 | `POST` | `/api/books/{bookId}/copies` | Add a physical copy |
 | `GET` | `/api/books/{bookId}/copies` | Copies of a book, with status |
@@ -488,7 +488,7 @@ the whole build.
 | --- | --- | --- |
 | `POST` | `/api/members` | Register a member |
 | `GET` | `/api/members/{memberId}` | Single member |
-| `GET` | `/api/members?page=0&size=20` | List members |
+| `GET` | `/api/members?page=1&size=20` | List members |
 
 ### Lending
 
@@ -496,7 +496,7 @@ the whole build.
 | --- | --- | --- |
 | `POST` | `/api/loans` | Check out a copy |
 | `POST` | `/api/loans/{loanId}/return` | Return a copy |
-| `GET` | `/api/loans?memberId=&activeOnly=true&page=0&size=20` | Loans, filterable |
+| `GET` | `/api/loans?memberId=&activeOnly=true&page=1&size=20` | Loans, filterable |
 | `GET` | `/api/members/{memberId}/history` | **Borrowing history** — past + current loans for a member (overview of what was borrowed and returned) |
 
 > History is a **read model** in `lending`, not a new aggregate. It reuses the `loans`

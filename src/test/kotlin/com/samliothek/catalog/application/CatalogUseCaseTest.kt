@@ -135,15 +135,15 @@ class CatalogUseCaseTest {
             ),
         )
 
-        val firstPage = searchBooks.search(searchQuery(page = 0, size = 2))
-        val secondPage = searchBooks.search(searchQuery(page = 1, size = 2))
+        val firstPage = searchBooks.search(searchQuery(page = 1, size = 2))
+        val secondPage = searchBooks.search(searchQuery(page = 2, size = 2))
 
-        firstPage.page shouldBe 0
+        firstPage.page shouldBe 1
         firstPage.size shouldBe 2
         firstPage.items.shouldHaveSize(2)
         firstPage.items.map { it.title } shouldBe listOf("Alpha Book", "Beta Book")
 
-        secondPage.page shouldBe 1
+        secondPage.page shouldBe 2
         secondPage.size shouldBe 2
         secondPage.items.shouldHaveSize(1)
         secondPage.items.single().title shouldBe "Gamma Book"
@@ -204,7 +204,7 @@ class CatalogUseCaseTest {
 
     private fun searchQuery(
         query: String = "",
-        page: Int = 0,
+        page: Int = 1,
         size: Int = 20,
     ): SearchBooksQuery = SearchBooksQuery.of(query = query, page = page, size = size).requireSuccess()
 }
@@ -230,7 +230,7 @@ private class InMemoryBookCatalog : BookCatalog {
                         it.title.lowercase().contains(needle) ||
                         it.author.lowercase().contains(needle)
                 }.sortedBy { it.title }
-        val from = page * size
+        val from = (page - 1) * size
         if (from >= filtered.size) return emptyList()
         return filtered.subList(from, minOf(from + size, filtered.size))
     }

@@ -72,7 +72,7 @@ internal class BookController(
     @GetMapping
     fun search(
         @RequestParam(required = false, defaultValue = "") query: String,
-        @RequestParam(required = false, defaultValue = "0") page: Int,
+        @RequestParam(required = false, defaultValue = "1") page: Int,
         @RequestParam(required = false, defaultValue = "20") size: Int,
     ): ResponseEntity<*> {
         val searchQuery =

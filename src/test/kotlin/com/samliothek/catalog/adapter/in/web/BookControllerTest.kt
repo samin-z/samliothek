@@ -126,7 +126,7 @@ class BookControllerTest {
     @Test
     fun `GET books returns search results`() {
         val book = Book(bookId, isbn, "Testing Book", "Sample writer", 2008)
-        given(searchBooks.search(any())).willReturn(BookPage(items = listOf(book), page = 0, size = 20))
+        given(searchBooks.search(any())).willReturn(BookPage(items = listOf(book), page = 1, size = 20))
 
         mockMvc
             .perform(get("/api/books").param("query", "testing"))

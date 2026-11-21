@@ -115,15 +115,15 @@ class MemberUseCaseTest {
             ),
         )
 
-        val firstPage = listMembers.list(listQuery(page = 0, size = 2))
-        val secondPage = listMembers.list(listQuery(page = 1, size = 2))
+        val firstPage = listMembers.list(listQuery(page = 1, size = 2))
+        val secondPage = listMembers.list(listQuery(page = 2, size = 2))
 
-        firstPage.page shouldBe 0
+        firstPage.page shouldBe 1
         firstPage.size shouldBe 2
         firstPage.items.shouldHaveSize(2)
         firstPage.items.map { it.name } shouldBe listOf("Alice", "Bob")
 
-        secondPage.page shouldBe 1
+        secondPage.page shouldBe 2
         secondPage.size shouldBe 2
         secondPage.items.shouldHaveSize(1)
         secondPage.items.single().name shouldBe "Charlie"
@@ -139,7 +139,7 @@ class MemberUseCaseTest {
     private fun email(raw: String): Email = Email.of(raw).requireSuccess()
 
     private fun listQuery(
-        page: Int = 0,
+        page: Int = 1,
         size: Int = 20,
     ): ListMembersQuery = ListMembersQuery.of(page = page, size = size).requireSuccess()
 }
@@ -157,7 +157,7 @@ private class InMemoryMemberDirectory : MemberDirectory {
         size: Int,
     ): List<Member> {
         val sorted = byId.values.sortedBy { it.name }
-        val from = page * size
+        val from = (page - 1) * size
         if (from >= sorted.size) return emptyList()
         return sorted.subList(from, minOf(from + size, sorted.size))
     }

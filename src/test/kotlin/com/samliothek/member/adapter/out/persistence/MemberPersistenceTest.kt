@@ -51,7 +51,7 @@ class MemberPersistenceTest : PostgresIntegrationTest() {
 
         members.findById(missing).shouldBeNull()
         members.findByEmail(email("missing@example.com")).shouldBeNull()
-        members.list(page = 0, size = 20).shouldBeEmpty()
+        members.list(page = 1, size = 20).shouldBeEmpty()
     }
 
     @Test
@@ -70,8 +70,8 @@ class MemberPersistenceTest : PostgresIntegrationTest() {
         members.save(member("Alice", "alice@example.com", MembershipTier.PREMIUM))
         members.save(member("Bob", "bob@example.com", MembershipTier.STANDARD))
 
-        val firstPage = members.list(page = 0, size = 2)
-        val secondPage = members.list(page = 1, size = 2)
+        val firstPage = members.list(page = 1, size = 2)
+        val secondPage = members.list(page = 2, size = 2)
 
         firstPage.shouldHaveSize(2)
         firstPage.map { it.name } shouldBe listOf("Alice", "Bob")

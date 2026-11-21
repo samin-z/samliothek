@@ -76,9 +76,9 @@ class CatalogPersistenceTest : PostgresIntegrationTest() {
             ),
         )
 
-        books.search("testing", page = 0, size = 20).shouldHaveSize(1)
-        books.search("newly", page = 0, size = 20).shouldHaveSize(1)
-        books.search("", page = 0, size = 20).shouldHaveSize(2)
+        books.search("testing", page = 1, size = 20).shouldHaveSize(1)
+        books.search("newly", page = 1, size = 20).shouldHaveSize(1)
+        books.search("", page = 1, size = 20).shouldHaveSize(2)
     }
 
     @Test
@@ -114,7 +114,7 @@ class CatalogPersistenceTest : PostgresIntegrationTest() {
 
         books.findById(missingBookId).shouldBeNull()
         books.findByIsbn(isbn("9780000000002")).shouldBeNull()
-        books.search("does-not-exist", page = 0, size = 20).shouldBeEmpty()
+        books.search("does-not-exist", page = 1, size = 20).shouldBeEmpty()
         copies.findByBarcode(Barcode("MISSING")).shouldBeNull()
         copies.findByBookId(missingBookId).shouldBeEmpty()
     }
@@ -184,8 +184,8 @@ class CatalogPersistenceTest : PostgresIntegrationTest() {
         books.save(book("9780201633610", "Beta Book", "Author B", 2002))
         books.save(book("9780596007126", "Gamma Book", "Author C", 2003))
 
-        val firstPage = books.search("", page = 0, size = 2)
-        val secondPage = books.search("", page = 1, size = 2)
+        val firstPage = books.search("", page = 1, size = 2)
+        val secondPage = books.search("", page = 2, size = 2)
 
         firstPage.shouldHaveSize(2)
         firstPage.map { it.title } shouldBe listOf("Alpha Book", "Beta Book")

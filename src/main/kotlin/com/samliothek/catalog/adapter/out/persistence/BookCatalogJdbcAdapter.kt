@@ -22,12 +22,12 @@ internal class BookCatalogJdbcAdapter(
         val q = query.trim()
         val records =
             if (q.isEmpty()) {
-                books.findPage(limit = size, offset = page * size)
+                books.findPage(limit = size, offset = (page - 1) * size)
             } else {
                 books.searchByPattern(
                     pattern = "%$q%",
                     limit = size,
-                    offset = page * size,
+                    offset = (page - 1) * size,
                 )
             }
         return records.map { it.toDomain() }

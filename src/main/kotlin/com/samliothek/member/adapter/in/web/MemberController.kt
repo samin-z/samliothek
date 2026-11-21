@@ -63,7 +63,7 @@ internal class MemberController(
 
     @GetMapping
     fun list(
-        @RequestParam(required = false, defaultValue = "0") page: Int,
+        @RequestParam(required = false, defaultValue = "1") page: Int,
         @RequestParam(required = false, defaultValue = "20") size: Int,
     ): ResponseEntity<*> {
         val query =

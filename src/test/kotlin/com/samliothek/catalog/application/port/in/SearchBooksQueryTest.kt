@@ -12,7 +12,7 @@ class SearchBooksQueryTest {
         val result = SearchBooksQuery.of()
 
         result.shouldBeInstanceOf<Outcome.Success<SearchBooksQuery>>()
-        result.value.page shouldBe 0
+        result.value.page shouldBe 1
         result.value.size shouldBe 20
         result.value.query shouldBe ""
     }
@@ -26,11 +26,11 @@ class SearchBooksQueryTest {
     }
 
     @Test
-    fun `rejects negative page`() {
-        val result = SearchBooksQuery.of(page = -1)
+    fun `rejects page below one`() {
+        val result = SearchBooksQuery.of(page = 0)
 
         result.shouldBeInstanceOf<Outcome.Failure<ValidationError>>()
-        result.error.message shouldBe "page must be >= 0"
+        result.error.message shouldBe "page must be >= 1"
     }
 
     @Test

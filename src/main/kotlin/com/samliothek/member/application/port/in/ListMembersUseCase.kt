@@ -12,7 +12,7 @@ data class ListMembersQuery private constructor(
     val size: Int,
 ) {
     companion object {
-        const val DEFAULT_PAGE = 0
+        const val DEFAULT_PAGE = 1
         const val DEFAULT_SIZE = 20
         const val MIN_PAGE_SIZE = 1
         const val MAX_PAGE_SIZE = 100
@@ -21,8 +21,8 @@ data class ListMembersQuery private constructor(
             page: Int = DEFAULT_PAGE,
             size: Int = DEFAULT_SIZE,
         ): Outcome<ValidationError, ListMembersQuery> {
-            if (page < 0) {
-                return Failure(ValidationError("page must be >= 0"))
+            if (page < 1) {
+                return Failure(ValidationError("page must be >= 1"))
             }
             if (size < MIN_PAGE_SIZE || size > MAX_PAGE_SIZE) {
                 return Failure(

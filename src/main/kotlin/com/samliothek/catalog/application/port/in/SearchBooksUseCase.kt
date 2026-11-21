@@ -13,7 +13,7 @@ data class SearchBooksQuery private constructor(
     val size: Int,
 ) {
     companion object {
-        const val DEFAULT_PAGE = 0
+        const val DEFAULT_PAGE = 1
         const val DEFAULT_SIZE = 20
         const val MIN_PAGE_SIZE = 1
         const val MAX_PAGE_SIZE = 100
@@ -28,8 +28,8 @@ data class SearchBooksQuery private constructor(
             if (trimmed.length > MAX_QUERY_LENGTH) {
                 return Failure(ValidationError("query must be at most $MAX_QUERY_LENGTH characters"))
             }
-            if (page < 0) {
-                return Failure(ValidationError("page must be >= 0"))
+            if (page < 1) {
+                return Failure(ValidationError("page must be >= 1"))
             }
             if (size < MIN_PAGE_SIZE || size > MAX_PAGE_SIZE) {
                 return Failure(

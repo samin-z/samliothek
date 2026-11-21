@@ -17,7 +17,7 @@ internal class MemberDirectoryJdbcAdapter(
     override fun list(
         page: Int,
         size: Int,
-    ): List<Member> = members.findPage(limit = size, offset = page * size).map { it.toDomain() }
+    ): List<Member> = members.findPage(limit = size, offset = (page - 1) * size).map { it.toDomain() }
 
     override fun save(member: Member) {
         members.save(member.toRecord())
