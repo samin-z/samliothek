@@ -39,6 +39,15 @@ class KonsistArchitectureTests {
     }
 
     @Test
+    fun `driven port interfaces in port out are internal`() {
+        Konsist
+            .scopeFromProduction()
+            .interfaces()
+            .filter { it.resideInPackage("..application.port.out..") }
+            .assertTrue { it.hasInternalModifier }
+    }
+
+    @Test
     fun `use case interfaces expose exactly one public abstract method`() {
         Konsist
             .scopeFromProduction()
