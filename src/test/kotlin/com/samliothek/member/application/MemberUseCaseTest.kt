@@ -11,8 +11,8 @@ import com.samliothek.member.application.service.ListMembersService
 import com.samliothek.member.application.service.RegisterMemberService
 import com.samliothek.member.domain.Member
 import com.samliothek.member.domain.MemberError
-import com.samliothek.member.domain.MembershipTier
 import com.samliothek.shared.Email
+import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.Outcome
 import com.samliothek.shared.ids.MemberId
 import com.samliothek.support.requireSuccess

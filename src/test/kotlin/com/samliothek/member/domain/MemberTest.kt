@@ -1,6 +1,7 @@
 package com.samliothek.member.domain
 
 import com.samliothek.shared.Email
+import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.ids.MemberId
 import com.samliothek.support.requireSuccess
 import io.kotest.matchers.shouldBe

@@ -1,6 +1,6 @@
 package com.samliothek.member.adapter.`in`.web.dto
 
-import com.samliothek.member.domain.MembershipTier
+import com.samliothek.shared.MembershipTier
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 

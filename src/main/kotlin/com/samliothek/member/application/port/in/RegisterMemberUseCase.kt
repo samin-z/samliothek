@@ -2,8 +2,8 @@ package com.samliothek.member.application.port.`in`
 
 import com.samliothek.member.domain.Member
 import com.samliothek.member.domain.MemberError
-import com.samliothek.member.domain.MembershipTier
 import com.samliothek.shared.Email
+import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.Outcome
 
 data class RegisterMemberCommand(

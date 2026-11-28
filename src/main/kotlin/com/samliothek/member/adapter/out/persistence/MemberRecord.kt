@@ -1,6 +1,6 @@
 package com.samliothek.member.adapter.out.persistence
 
-import com.samliothek.member.domain.MembershipTier
+import com.samliothek.shared.MembershipTier
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.ReadOnlyProperty
 import org.springframework.data.annotation.Version

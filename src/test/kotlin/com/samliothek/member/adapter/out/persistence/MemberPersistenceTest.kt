@@ -1,8 +1,8 @@
 package com.samliothek.member.adapter.out.persistence
 
 import com.samliothek.member.domain.Member
-import com.samliothek.member.domain.MembershipTier
 import com.samliothek.shared.Email
+import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.ids.MemberId
 import com.samliothek.support.PostgresIntegrationTest
 import com.samliothek.support.requireSuccess

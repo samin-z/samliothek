@@ -1,4 +1,4 @@
-package com.samliothek.member.domain
+package com.samliothek.shared
 
 /**
  * Label only — loan limits and periods live in `lending`, not here.
