@@ -6,11 +6,12 @@ import com.samliothek.lending.application.port.out.CopyRegistry
 import com.samliothek.lending.application.port.out.LendingEventPublisher
 import com.samliothek.lending.application.port.out.LoanRepository
 import com.samliothek.lending.application.port.out.MemberDirectory
-import com.samliothek.lending.domain.Borrower
 import com.samliothek.lending.domain.CopyCheckedOut
 import com.samliothek.lending.domain.LendingError
 import com.samliothek.lending.domain.Loan
-import com.samliothek.shared.MembershipTier
+import com.samliothek.lending.domain.policy.BorrowingContext
+import com.samliothek.lending.domain.policy.BorrowingRule
+import com.samliothek.lending.domain.policy.LoanPeriodPolicy
 import com.samliothek.shared.Outcome
 import com.samliothek.shared.Outcome.Failure
 import com.samliothek.shared.Outcome.Success
@@ -22,9 +23,6 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
-/**
- * Ugly `when` for limits/periods on purpose — next step extracts BorrowingRule / LoanPeriodPolicy.
- */
 @Service
 internal class CheckOutCopyService(
     private val members: MemberDirectory,
@@ -32,6 +30,8 @@ internal class CheckOutCopyService(
     private val loans: LoanRepository,
     private val events: LendingEventPublisher,
     private val clock: Clock,
+    private val borrowingRules: List<BorrowingRule>,
+    private val loanPeriodPolicy: LoanPeriodPolicy,
 ) : CheckOutCopyUseCase {
     @Transactional
     override fun checkOut(command: CheckOutCopyCommand): Outcome<LendingError, Loan> {
@@ -41,7 +41,13 @@ internal class CheckOutCopyService(
 
         val today = LocalDate.now(clock)
         val active = loans.findActiveByMember(borrower.id)
-        assertCanBorrow(borrower, active, today)?.let { return it }
+        val context = BorrowingContext(borrower = borrower, activeLoans = active, today = today)
+        for (rule in borrowingRules) {
+            when (val result = rule.check(context)) {
+                is Failure -> return result
+                is Success -> Unit
+            }
+        }
 
         return copies.reserveForLoan(command.barcode).fold(
             onFailure = { Failure(it) },
@@ -52,7 +58,7 @@ internal class CheckOutCopyService(
                         copyId = copyId,
                         memberId = borrower.id,
                         checkedOutAt = clock.instant(),
-                        dueOn = dueDateFor(borrower, today),
+                        dueOn = loanPeriodPolicy.dueDateFor(borrower, today),
                         returnedAt = null,
                     )
                 loans.save(loan)
@@ -67,43 +73,5 @@ internal class CheckOutCopyService(
                 Success(loan)
             },
         )
-    }
-
-    private fun assertCanBorrow(
-        borrower: Borrower,
-        active: List<Loan>,
-        today: LocalDate,
-    ): Outcome.Failure<LendingError>? {
-        val limit =
-            when (borrower.tier) {
-                MembershipTier.STANDARD -> STANDARD_LOAN_LIMIT
-                MembershipTier.PREMIUM -> PREMIUM_LOAN_LIMIT
-            }
-        if (active.size >= limit) {
-            return Failure(LendingError.LoanLimitReached(limit))
-        }
-        if (active.any { it.isOverdueOn(today) }) {
-            return Failure(LendingError.HasOverdueLoans)
-        }
-        return null
-    }
-
-    private fun dueDateFor(
-        borrower: Borrower,
-        from: LocalDate,
-    ): LocalDate {
-        val periodDays =
-            when (borrower.tier) {
-                MembershipTier.STANDARD -> STANDARD_LOAN_DAYS
-                MembershipTier.PREMIUM -> PREMIUM_LOAN_DAYS
-            }
-        return from.plusDays(periodDays)
-    }
-
-    private companion object {
-        const val STANDARD_LOAN_LIMIT = 3
-        const val PREMIUM_LOAN_LIMIT = 10
-        const val STANDARD_LOAN_DAYS = 14L
-        const val PREMIUM_LOAN_DAYS = 28L
     }
 }

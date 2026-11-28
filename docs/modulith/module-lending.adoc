@@ -2,4 +2,6 @@
 |===
 |Base package
 |`com.samliothek.lending`
+|Spring components
+|* `c.s.l.LendingPolicyConfig`
 |===

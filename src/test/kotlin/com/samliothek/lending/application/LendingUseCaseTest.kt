@@ -17,6 +17,7 @@ import com.samliothek.lending.domain.CopyCheckedOut
 import com.samliothek.lending.domain.CopyReturned
 import com.samliothek.lending.domain.LendingError
 import com.samliothek.lending.domain.Loan
+import com.samliothek.lending.domain.policy.LendingPolicies
 import com.samliothek.shared.Barcode
 import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.Outcome
@@ -39,7 +40,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Use-case tests with in-memory fakes (no Spring, no database).
- * Checkout rules are still the ugly `when` — policy extraction comes next.
  */
 class LendingUseCaseTest {
     private val clock: Clock =
@@ -63,7 +63,16 @@ class LendingUseCaseTest {
         copies = InMemoryCopyRegistry()
         loans = InMemoryLoanRepository()
         events = RecordingEventPublisher()
-        checkOut = CheckOutCopyService(members, copies, loans, events, clock)
+        checkOut =
+            CheckOutCopyService(
+                members,
+                copies,
+                loans,
+                events,
+                clock,
+                LendingPolicies.defaultRules(),
+                LendingPolicies.defaultPeriodPolicy(),
+            )
         returnCopy = ReturnCopyService(loans, copies, events, clock)
         listLoans = ListLoansService(loans)
 
