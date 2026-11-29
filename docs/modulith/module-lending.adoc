@@ -4,4 +4,7 @@
 |`com.samliothek.lending`
 |Spring components
 |* `c.s.l.LendingPolicyConfig`
+|Bean references
+|* `c.s.c.api.CatalogApi` (in Catalog)
+* `c.s.m.api.MemberApi` (in Member)
 |===

@@ -2,4 +2,8 @@
 |===
 |Base package
 |`com.samliothek.catalog`
+|Spring components
+|_Services_
+
+* `c.s.c.api.CatalogApi` (via `c.s.c.CatalogApiService`)
 |===

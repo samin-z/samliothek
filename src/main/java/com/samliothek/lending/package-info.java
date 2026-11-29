@@ -1,8 +1,8 @@
 /**
  * Lending module: loans, borrowing rules, and borrowing history.
- * Cross-module ports to catalog/member are added in Phase 3 via NamedInterfaces.
+ * Talks to catalog/member only through their named {@code api} interfaces.
  */
 @org.springframework.modulith.ApplicationModule(
-    allowedDependencies = { "shared" }
+    allowedDependencies = { "shared", "catalog :: api", "member :: api" }
 )
 package com.samliothek.lending;

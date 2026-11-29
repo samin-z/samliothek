@@ -2,4 +2,8 @@
 |===
 |Base package
 |`com.samliothek.member`
+|Spring components
+|_Services_
+
+* `c.s.m.api.MemberApi` (via `c.s.m.MemberApiService`)
 |===

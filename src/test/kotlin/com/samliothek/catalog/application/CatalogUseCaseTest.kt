@@ -248,6 +248,8 @@ private class InMemoryCopyCatalog : CopyCatalog {
         byId[copy.id] = copy
     }
 
+    override fun findById(id: CopyId): Copy? = byId[id]
+
     override fun findByBookId(bookId: BookId): List<Copy> = byId.values.filter { it.bookId == bookId }
 
     override fun findByBarcode(barcode: Barcode): Copy? = byId.values.firstOrNull { it.barcode == barcode }
