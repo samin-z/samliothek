@@ -5,7 +5,7 @@ import com.samliothek.shared.ids.CopyId
 import com.samliothek.shared.ids.LoanId
 import com.samliothek.shared.ids.MemberId
 
-internal fun Loan.toRecord(): LoanRecord =
+internal fun Loan.toRecord(version: Long? = null): LoanRecord =
     LoanRecord(
         id = id.value,
         copyId = copyId.value,
@@ -13,6 +13,7 @@ internal fun Loan.toRecord(): LoanRecord =
         checkedOutAt = checkedOutAt,
         dueOn = dueOn,
         returnedAt = returnedAt,
+        version = version,
     )
 
 internal fun LoanRecord.toDomain(): Loan =

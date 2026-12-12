@@ -95,6 +95,19 @@ class LoanPersistenceTest : PostgresIntegrationTest() {
         loans.find(memberId = MemberId(UUID.randomUUID()), activeOnly = true, page = 1, size = 20) shouldBe emptyList()
     }
 
+    @Test
+    fun `returning a loan updates the same row`() {
+        val loan = sampleLoan()
+        loans.save(loan)
+
+        val returned = loan.copy(returnedAt = Instant.parse("2026-01-20T12:00:00Z"))
+        loans.save(returned)
+
+        loans.findById(loan.id) shouldBe returned
+        jdbc.queryForObject("select count(*) from loans", Int::class.java) shouldBe 1
+        loans.findActiveByMember(loan.memberId) shouldBe emptyList()
+    }
+
     private fun sampleLoan(
         memberId: MemberId = MemberId(UUID.randomUUID()),
         checkedOutAt: Instant = Instant.parse("2026-01-15T10:00:00Z"),

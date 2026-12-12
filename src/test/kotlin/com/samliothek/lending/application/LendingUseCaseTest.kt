@@ -2,6 +2,8 @@ package com.samliothek.lending.application
 
 import com.samliothek.lending.application.port.`in`.CheckOutCopyCommand
 import com.samliothek.lending.application.port.`in`.CheckOutCopyUseCase
+import com.samliothek.lending.application.port.`in`.GetBorrowingHistoryQuery
+import com.samliothek.lending.application.port.`in`.GetBorrowingHistoryUseCase
 import com.samliothek.lending.application.port.`in`.ListLoansQuery
 import com.samliothek.lending.application.port.`in`.ListLoansUseCase
 import com.samliothek.lending.application.port.`in`.ReturnCopyUseCase
@@ -10,6 +12,7 @@ import com.samliothek.lending.application.port.out.LendingEventPublisher
 import com.samliothek.lending.application.port.out.LoanRepository
 import com.samliothek.lending.application.port.out.MemberDirectory
 import com.samliothek.lending.application.service.CheckOutCopyService
+import com.samliothek.lending.application.service.GetBorrowingHistoryService
 import com.samliothek.lending.application.service.ListLoansService
 import com.samliothek.lending.application.service.ReturnCopyService
 import com.samliothek.lending.domain.Borrower
@@ -53,6 +56,7 @@ class LendingUseCaseTest {
     private lateinit var checkOut: CheckOutCopyUseCase
     private lateinit var returnCopy: ReturnCopyUseCase
     private lateinit var listLoans: ListLoansUseCase
+    private lateinit var history: GetBorrowingHistoryUseCase
 
     private val memberId = MemberId(UUID.fromString("66666666-6666-6666-6666-666666666666"))
     private val copyId = CopyId(UUID.fromString("55555555-5555-5555-5555-555555555555"))
@@ -76,6 +80,7 @@ class LendingUseCaseTest {
             )
         returnCopy = ReturnCopyService(loans, copies, members, events, clock)
         listLoans = ListLoansService(loans)
+        history = GetBorrowingHistoryService(loans, clock)
 
         members.add(
             Borrower(
@@ -199,6 +204,42 @@ class LendingUseCaseTest {
         page.items.shouldHaveSize(1)
         page.items.single().id shouldBe loan.id
         page.page shouldBe 1
+    }
+
+    @Test
+    fun `borrowing history includes active and returned loans with wasOverdue`() {
+        val active = checkOut.checkOut(CheckOutCopyCommand(memberId, barcode)).requireSuccess()
+        val secondBarcode = Barcode("BIB-000124")
+        val secondCopyId = CopyId(UUID.fromString("55555555-5555-5555-5555-555555555556"))
+        copies.addAvailable(secondBarcode, secondCopyId)
+        val returned = checkOut.checkOut(CheckOutCopyCommand(memberId, secondBarcode)).requireSuccess()
+        loans.forceDueOn(returned.id, LocalDate.of(2026, 1, 1))
+        returnCopy.returnCopy(returned.id).requireSuccess()
+
+        val page =
+            history.history(
+                GetBorrowingHistoryQuery.of(memberId = memberId).requireSuccess(),
+            )
+
+        page.items.shouldHaveSize(2)
+        val returnedEntry = page.items.single { it.loanId == returned.id }
+        returnedEntry.wasOverdue shouldBe true
+        returnedEntry.returnedAt shouldBe Instant.parse("2026-01-15T10:00:00Z")
+        val activeEntry = page.items.single { it.loanId == active.id }
+        activeEntry.wasOverdue shouldBe false
+        activeEntry.returnedAt shouldBe null
+    }
+
+    @Test
+    fun `borrowing history is empty for a member with no loans`() {
+        val other = MemberId(UUID.fromString("77777777-7777-7777-7777-777777777777"))
+
+        val page =
+            history.history(
+                GetBorrowingHistoryQuery.of(memberId = other).requireSuccess(),
+            )
+
+        page.items.shouldHaveSize(0)
     }
 }
 

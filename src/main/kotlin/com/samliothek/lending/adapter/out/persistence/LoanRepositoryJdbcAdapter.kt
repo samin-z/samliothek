@@ -13,7 +13,9 @@ internal class LoanRepositoryJdbcAdapter(
     override fun findById(id: LoanId): Loan? = loans.findById(id.value).orElse(null)?.toDomain()
 
     override fun save(loan: Loan) {
-        loans.save(loan.toRecord())
+        // Preserve @Version so returns stay UPDATEs (null version = INSERT).
+        val version = loans.findById(loan.id.value).map { it.version }.orElse(null)
+        loans.save(loan.toRecord(version = version))
     }
 
     override fun findActiveByMember(memberId: MemberId): List<Loan> = loans.findActiveByMemberId(memberId.value).map { it.toDomain() }

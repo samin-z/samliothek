@@ -23,3 +23,18 @@ internal data class LoanPageResponse(
     val page: Int,
     val size: Int,
 )
+
+internal data class BorrowingHistoryEntryResponse(
+    val loanId: String,
+    val copyId: String,
+    val checkedOutAt: String,
+    val dueOn: String,
+    val returnedAt: String?,
+    val wasOverdue: Boolean,
+)
+
+internal data class BorrowingHistoryPageResponse(
+    val items: List<BorrowingHistoryEntryResponse>,
+    val page: Int,
+    val size: Int,
+)
