@@ -13,11 +13,11 @@ include::module-catalog.adoc[]
 plantuml::module-member.puml[,,format=svg]
 include::module-member.adoc[]
 
-== Notification
-plantuml::module-notification.puml[,,format=svg]
-include::module-notification.adoc[]
-
 == Lending
 plantuml::module-lending.puml[,,format=svg]
 include::module-lending.adoc[]
+
+== Notification
+plantuml::module-notification.puml[,,format=svg]
+include::module-notification.adoc[]
 

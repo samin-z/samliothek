@@ -13,12 +13,13 @@ import com.samliothek.lending.application.service.CheckOutCopyService
 import com.samliothek.lending.application.service.ListLoansService
 import com.samliothek.lending.application.service.ReturnCopyService
 import com.samliothek.lending.domain.Borrower
-import com.samliothek.lending.domain.CopyCheckedOut
-import com.samliothek.lending.domain.CopyReturned
 import com.samliothek.lending.domain.LendingError
 import com.samliothek.lending.domain.Loan
 import com.samliothek.lending.domain.policy.LendingPolicies
+import com.samliothek.lending.events.CopyCheckedOut
+import com.samliothek.lending.events.CopyReturned
 import com.samliothek.shared.Barcode
+import com.samliothek.shared.Email
 import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.Outcome
 import com.samliothek.shared.ids.CopyId
@@ -73,10 +74,16 @@ class LendingUseCaseTest {
                 LendingPolicies.defaultRules(),
                 LendingPolicies.defaultPeriodPolicy(),
             )
-        returnCopy = ReturnCopyService(loans, copies, events, clock)
+        returnCopy = ReturnCopyService(loans, copies, members, events, clock)
         listLoans = ListLoansService(loans)
 
-        members.add(Borrower(memberId, MembershipTier.STANDARD))
+        members.add(
+            Borrower(
+                memberId,
+                Email.of("sam@example.com").requireSuccess(),
+                MembershipTier.STANDARD,
+            ),
+        )
         copies.addAvailable(barcode, copyId)
     }
 
@@ -91,7 +98,9 @@ class LendingUseCaseTest {
         loan.dueOn shouldBe LocalDate.of(2026, 1, 29) // 14 days
         loan.isReturned shouldBe false
         copies.isReserved(copyId) shouldBe true
-        events.published.single().shouldBeInstanceOf<CopyCheckedOut>()
+        val event = events.published.single() as CopyCheckedOut
+        event.recipientEmail shouldBe "sam@example.com"
+        event.dueOn shouldBe loan.dueOn
     }
 
     @Test

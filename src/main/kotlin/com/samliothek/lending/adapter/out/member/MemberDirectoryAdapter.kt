@@ -10,5 +10,8 @@ import org.springframework.stereotype.Component
 internal class MemberDirectoryAdapter(
     private val members: MemberApi,
 ) : MemberDirectory {
-    override fun findById(id: MemberId): Borrower? = members.findById(id)?.let { Borrower(id = it.id, tier = it.tier) }
+    override fun findById(id: MemberId): Borrower? {
+        val member = members.findById(id) ?: return null
+        return Borrower(id = member.id, email = member.email, tier = member.tier)
+    }
 }

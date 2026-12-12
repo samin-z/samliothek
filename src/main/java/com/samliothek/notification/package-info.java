@@ -3,6 +3,6 @@
  * No domain layer by design.
  */
 @org.springframework.modulith.ApplicationModule(
-    allowedDependencies = { "shared", "lending" }
+    allowedDependencies = { "shared", "lending :: events" }
 )
 package com.samliothek.notification;

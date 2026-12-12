@@ -6,12 +6,12 @@ import com.samliothek.lending.application.port.out.CopyRegistry
 import com.samliothek.lending.application.port.out.LendingEventPublisher
 import com.samliothek.lending.application.port.out.LoanRepository
 import com.samliothek.lending.application.port.out.MemberDirectory
-import com.samliothek.lending.domain.CopyCheckedOut
 import com.samliothek.lending.domain.LendingError
 import com.samliothek.lending.domain.Loan
 import com.samliothek.lending.domain.policy.BorrowingContext
 import com.samliothek.lending.domain.policy.BorrowingRule
 import com.samliothek.lending.domain.policy.LoanPeriodPolicy
+import com.samliothek.lending.events.CopyCheckedOut
 import com.samliothek.shared.Outcome
 import com.samliothek.shared.Outcome.Failure
 import com.samliothek.shared.Outcome.Success
@@ -83,6 +83,7 @@ internal class CheckOutCopyService(
                         memberId = loan.memberId,
                         copyId = loan.copyId,
                         dueOn = loan.dueOn,
+                        recipientEmail = borrower.email.value,
                     ),
                 )
                 Success(loan)

@@ -20,18 +20,19 @@ System_Boundary("SamliothekApplication_boundary", "SamliothekApplication", $tags
     Component(SamliothekApplication.SamliothekApplication.Shared, "Shared", $techn="Module", $descr="", $tags="", $link="")
     Component(SamliothekApplication.SamliothekApplication.Catalog, "Catalog", $techn="Module", $descr="", $tags="", $link="")
     Component(SamliothekApplication.SamliothekApplication.Member, "Member", $techn="Module", $descr="", $tags="", $link="")
-    Component(SamliothekApplication.SamliothekApplication.Notification, "Notification", $techn="Module", $descr="", $tags="", $link="")
     Component(SamliothekApplication.SamliothekApplication.Lending, "Lending", $techn="Module", $descr="", $tags="", $link="")
+    Component(SamliothekApplication.SamliothekApplication.Notification, "Notification", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }
 
+Rel(SamliothekApplication.SamliothekApplication.Lending, SamliothekApplication.SamliothekApplication.Shared, "depends on", $techn="", $tags="", $link="")
 Rel(SamliothekApplication.SamliothekApplication.Lending, SamliothekApplication.SamliothekApplication.Catalog, "uses", $techn="", $tags="", $link="")
 Rel(SamliothekApplication.SamliothekApplication.Lending, SamliothekApplication.SamliothekApplication.Member, "uses", $techn="", $tags="", $link="")
-Rel(SamliothekApplication.SamliothekApplication.Notification, SamliothekApplication.SamliothekApplication.Shared, "depends on", $techn="", $tags="", $link="")
-Rel(SamliothekApplication.SamliothekApplication.Catalog, SamliothekApplication.SamliothekApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SamliothekApplication.SamliothekApplication.Notification, SamliothekApplication.SamliothekApplication.Lending, "listens to", $techn="", $tags="", $link="")
+Rel(SamliothekApplication.SamliothekApplication.Notification, SamliothekApplication.SamliothekApplication.Shared, "uses", $techn="", $tags="", $link="")
 Rel(SamliothekApplication.SamliothekApplication.Member, SamliothekApplication.SamliothekApplication.Shared, "depends on", $techn="", $tags="", $link="")
-Rel(SamliothekApplication.SamliothekApplication.Lending, SamliothekApplication.SamliothekApplication.Shared, "depends on", $techn="", $tags="", $link="")
+Rel(SamliothekApplication.SamliothekApplication.Catalog, SamliothekApplication.SamliothekApplication.Shared, "depends on", $techn="", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

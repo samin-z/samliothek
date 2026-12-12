@@ -3,5 +3,16 @@
 |Base package
 |`com.samliothek.notification`
 |Spring components
-|* `c.s.n.LoggingNotificationGateway`
+|_Event listeners_
+
+* `c.s.n.LoanNotificationListener`
+
+_Others_
+
+* `c.s.n.LoggingNotificationGateway`
+|Bean references
+|* `c.s.s.notification.NotificationGateway` (in Shared)
+|Events listened to
+|* `c.s.l.events.CopyCheckedOut` (async) 
+* `c.s.l.events.CopyReturned` (async) 
 |===

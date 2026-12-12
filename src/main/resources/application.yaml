@@ -20,12 +20,29 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:samliothek}
     password: ${SPRING_RABBITMQ_PASSWORD:samliothek}
+  mail:
+    # Defaults point at local Mailpit (compose). Override only in private `.env`.
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:1025}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
 
 samliothek:
   notification:
     exchange: samliothek.notifications
     queue: samliothek.notifications.mail
     routing-key: notification.mail
+    mail:
+      enabled: ${SAMLIOTHEK_MAIL_ENABLED:false}
+      from: ${SAMLIOTHEK_MAIL_FROM:${SPRING_MAIL_USERNAME:}}
+      # When set, every notification email goes here (local demos only — leave empty in git).
+      to-override: ${SAMLIOTHEK_MAIL_TO_OVERRIDE:}
   docker:
     compose:
       lifecycle-management: start_and_stop

@@ -26,3 +26,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Fake SMTP + web inbox for local notification demos (no real email / no secrets).
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"

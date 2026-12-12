@@ -26,12 +26,13 @@ internal fun BookRecord.toDomain(): Book =
         publishedYear = publishedYear,
     )
 
-internal fun Copy.toRecord(): CopyRecord =
+internal fun Copy.toRecord(version: Long? = null): CopyRecord =
     CopyRecord(
         id = id.value,
         bookId = bookId.value,
         barcode = barcode.value,
         status = status,
+        version = version,
     )
 
 internal fun CopyRecord.toDomain(): Copy =

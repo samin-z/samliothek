@@ -3,11 +3,13 @@ package com.samliothek.lending.domain.policy
 import com.samliothek.lending.domain.Borrower
 import com.samliothek.lending.domain.LendingError
 import com.samliothek.lending.domain.Loan
+import com.samliothek.shared.Email
 import com.samliothek.shared.MembershipTier
 import com.samliothek.shared.Outcome
 import com.samliothek.shared.ids.CopyId
 import com.samliothek.shared.ids.LoanId
 import com.samliothek.shared.ids.MemberId
+import com.samliothek.support.requireSuccess
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
@@ -17,6 +19,7 @@ import java.util.UUID
 
 class BorrowingRuleTest {
     private val memberId = MemberId(UUID.fromString("66666666-6666-6666-6666-666666666666"))
+    private val email = Email.of("sam@example.com").requireSuccess()
     private val today = LocalDate.of(2026, 1, 15)
 
     @Test
@@ -24,7 +27,7 @@ class BorrowingRuleTest {
         val rule = LoanLimitRule(LendingPolicies.defaultLoanLimits)
         val context =
             BorrowingContext(
-                borrower = Borrower(memberId, MembershipTier.STANDARD),
+                borrower = Borrower(memberId, email, MembershipTier.STANDARD),
                 activeLoans = List(3) { activeLoan() },
                 today = today,
             )
@@ -41,7 +44,7 @@ class BorrowingRuleTest {
         val overdue = activeLoan().copy(dueOn = today.minusDays(1))
         val context =
             BorrowingContext(
-                borrower = Borrower(memberId, MembershipTier.STANDARD),
+                borrower = Borrower(memberId, email, MembershipTier.STANDARD),
                 activeLoans = listOf(overdue),
                 today = today,
             )
@@ -55,7 +58,7 @@ class BorrowingRuleTest {
     @Test
     fun `tiered period policy uses fourteen days for standard`() {
         val policy = TieredLoanPeriodPolicy(LendingPolicies.defaultLoanPeriodsDays)
-        val borrower = Borrower(memberId, MembershipTier.STANDARD)
+        val borrower = Borrower(memberId, email, MembershipTier.STANDARD)
 
         policy.dueDateFor(borrower, today) shouldBe today.plusDays(14)
     }

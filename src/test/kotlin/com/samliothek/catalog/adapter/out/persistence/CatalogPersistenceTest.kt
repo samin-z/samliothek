@@ -109,6 +109,33 @@ class CatalogPersistenceTest : PostgresIntegrationTest() {
     }
 
     @Test
+    fun `updating an existing copy status does not insert a duplicate row`() {
+        val bookId = BookId(UUID.randomUUID())
+        books.save(
+            Book(
+                id = bookId,
+                isbn = isbn("9780132350884"),
+                title = "Testing Book",
+                author = "Sample writer",
+                publishedYear = 2008,
+            ),
+        )
+        val copy =
+            Copy(
+                id = CopyId(UUID.randomUUID()),
+                bookId = bookId,
+                barcode = Barcode("BIB-UPDATE-1"),
+                status = CopyStatus.AVAILABLE,
+            )
+        copies.save(copy)
+
+        copies.save(copy.copy(status = CopyStatus.ON_LOAN))
+
+        copies.findByBarcode(copy.barcode)?.status shouldBe CopyStatus.ON_LOAN
+        jdbc.queryForObject("select count(*) from copies", Int::class.java) shouldBe 1
+    }
+
+    @Test
     fun `finders return empty results when nothing matches`() {
         val missingBookId = BookId(UUID.randomUUID())
 

@@ -12,7 +12,9 @@ internal class CopyCatalogJdbcAdapter(
     private val copies: CopyJdbcRepository,
 ) : CopyCatalog {
     override fun save(copy: Copy) {
-        copies.save(copy.toRecord())
+        // Preserve @Version so updates stay UPDATEs (null version = INSERT).
+        val version = copies.findById(copy.id.value).map { it.version }.orElse(null)
+        copies.save(copy.toRecord(version = version))
     }
 
     override fun findById(id: CopyId): Copy? = copies.findById(id.value).orElse(null)?.toDomain()

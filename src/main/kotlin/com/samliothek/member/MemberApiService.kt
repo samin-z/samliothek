@@ -12,5 +12,8 @@ internal class MemberApiService(
     private val members: MemberDirectory,
 ) : MemberApi {
     @Transactional(readOnly = true)
-    override fun findById(id: MemberId): MemberView? = members.findById(id)?.let { MemberView(id = it.id, tier = it.tier) }
+    override fun findById(id: MemberId): MemberView? {
+        val member = members.findById(id) ?: return null
+        return MemberView(id = member.id, email = member.email, tier = member.tier)
+    }
 }
