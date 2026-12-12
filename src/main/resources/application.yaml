@@ -20,6 +20,12 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:samliothek}
     password: ${SPRING_RABBITMQ_PASSWORD:samliothek}
+
+samliothek:
+  notification:
+    exchange: samliothek.notifications
+    queue: samliothek.notifications.mail
+    routing-key: notification.mail
   docker:
     compose:
       lifecycle-management: start_and_stop

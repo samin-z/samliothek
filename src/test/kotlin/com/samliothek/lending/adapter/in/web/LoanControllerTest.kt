@@ -126,6 +126,17 @@ class LoanControllerTest {
     }
 
     @Test
+    fun `POST return returns 409 when loan is already returned`() {
+        given(returnCopy.returnCopy(loanId))
+            .willReturn(Outcome.Failure(LendingError.AlreadyReturned(loanId)))
+
+        mockMvc
+            .perform(post("/api/loans/${loanId.value}/return"))
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.type").value("https://samliothek.dev/errors/already-returned"))
+    }
+
+    @Test
     fun `GET loans returns a page`() {
         given(listLoans.list(any())).willReturn(LoanPage(items = listOf(sampleLoan()), page = 1, size = 20))
 

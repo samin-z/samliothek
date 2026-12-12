@@ -23,6 +23,21 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
+/**
+ * Checkout spans two modules in one DB transaction:
+ * - this method's `@Transactional` is the outer boundary
+ * - `CopyRegistry` → `CatalogApiService.reserveForLoan` joins with Propagation.REQUIRED
+ *   (same datasource), so a failure after reserve rolls back the copy status too
+ *
+ * Events are published in the same transaction so Modulith's JDBC outbox can persist
+ * them. `@ApplicationModuleListener` runs AFTER_COMMIT (+ async), so a notification
+ * failure never rolls back a committed loan. Do not move publish outside this TX —
+ * that would break the outbox.
+ *
+ * Concurrent checkouts for the same member: active loans are locked with
+ * `SELECT … FOR UPDATE` before rules run (TOCTOU-safe against the loan-limit race).
+ * `idx_loans_copy_active` still separately prevents two active loans on one copy.
+ */
 @Service
 internal class CheckOutCopyService(
     private val members: MemberDirectory,
@@ -40,7 +55,7 @@ internal class CheckOutCopyService(
                 ?: return Failure(LendingError.MemberNotFound(command.memberId))
 
         val today = LocalDate.now(clock)
-        val active = loans.findActiveByMember(borrower.id)
+        val active = loans.findActiveByMemberForUpdate(borrower.id)
         val context = BorrowingContext(borrower = borrower, activeLoans = active, today = today)
         for (rule in borrowingRules) {
             when (val result = rule.check(context)) {

@@ -18,6 +18,9 @@ internal class LoanRepositoryJdbcAdapter(
 
     override fun findActiveByMember(memberId: MemberId): List<Loan> = loans.findActiveByMemberId(memberId.value).map { it.toDomain() }
 
+    override fun findActiveByMemberForUpdate(memberId: MemberId): List<Loan> =
+        loans.findActiveByMemberIdForUpdate(memberId.value).map { it.toDomain() }
+
     override fun find(
         memberId: MemberId?,
         activeOnly: Boolean,

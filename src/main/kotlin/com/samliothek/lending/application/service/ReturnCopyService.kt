@@ -26,8 +26,9 @@ internal class ReturnCopyService(
     @Transactional
     override fun returnCopy(loanId: LoanId): Outcome<LendingError, Loan> {
         val loan = loans.findById(loanId) ?: return Failure(LendingError.LoanNotFound(loanId))
-        val returnedAt = clock.instant()
-        return loan.returnOn(returnedAt).fold(
+        val now = clock.instant()
+        val today = LocalDate.ofInstant(now, clock.zone)
+        return loan.returnOn(now).fold(
             onFailure = { Failure(it) },
             onSuccess = { returned ->
                 copies.release(returned.copyId)
@@ -37,8 +38,8 @@ internal class ReturnCopyService(
                         loanId = returned.id,
                         memberId = returned.memberId,
                         copyId = returned.copyId,
-                        returnedAt = returnedAt,
-                        wasOverdue = loan.isOverdueOn(LocalDate.now(clock)),
+                        returnedAt = now,
+                        wasOverdue = loan.isOverdueOn(today),
                     ),
                 )
                 Outcome.Success(returned)

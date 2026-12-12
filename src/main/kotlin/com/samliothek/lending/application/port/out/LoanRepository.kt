@@ -11,6 +11,9 @@ internal interface LoanRepository {
 
     fun findActiveByMember(memberId: MemberId): List<Loan>
 
+    /** Locks the member's active loan rows for the current transaction (TOCTOU-safe checkout). */
+    fun findActiveByMemberForUpdate(memberId: MemberId): List<Loan>
+
     fun find(
         memberId: MemberId?,
         activeOnly: Boolean,

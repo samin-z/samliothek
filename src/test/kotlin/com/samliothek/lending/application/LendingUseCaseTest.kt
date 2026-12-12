@@ -158,6 +158,17 @@ class LendingUseCaseTest {
     }
 
     @Test
+    fun `return overdue copy sets wasOverdue on event`() {
+        val loan = checkOut.checkOut(CheckOutCopyCommand(memberId, barcode)).requireSuccess()
+        loans.forceDueOn(loan.id, LocalDate.of(2026, 1, 1))
+
+        returnCopy.returnCopy(loan.id).requireSuccess()
+
+        val event = events.published.last() as CopyReturned
+        event.wasOverdue shouldBe true
+    }
+
+    @Test
     fun `return copy fails when loan is unknown`() {
         val missing = LoanId(UUID.fromString("99999999-9999-9999-9999-999999999999"))
 
@@ -237,6 +248,8 @@ private class InMemoryLoanRepository : LoanRepository {
     }
 
     override fun findActiveByMember(memberId: MemberId): List<Loan> = byId.values.filter { it.memberId == memberId && !it.isReturned }
+
+    override fun findActiveByMemberForUpdate(memberId: MemberId): List<Loan> = findActiveByMember(memberId)
 
     override fun find(
         memberId: MemberId?,

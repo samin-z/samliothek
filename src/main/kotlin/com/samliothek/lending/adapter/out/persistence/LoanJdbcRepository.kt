@@ -20,6 +20,18 @@ internal interface LoanJdbcRepository : CrudRepository<LoanRecord, UUID> {
     @Query(
         """
         SELECT * FROM loans
+        WHERE member_id = :memberId AND returned_at IS NULL
+        ORDER BY checked_out_at DESC
+        FOR UPDATE
+        """,
+    )
+    fun findActiveByMemberIdForUpdate(
+        @Param("memberId") memberId: UUID,
+    ): List<LoanRecord>
+
+    @Query(
+        """
+        SELECT * FROM loans
         WHERE (:memberId IS NULL OR member_id = :memberId)
           AND (:activeOnly = FALSE OR returned_at IS NULL)
         ORDER BY checked_out_at DESC
