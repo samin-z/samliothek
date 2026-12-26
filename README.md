@@ -67,6 +67,21 @@ Do **not** put personal emails, Yahoo/Gmail passwords, or app passwords in the r
 
 OpenAPI is public — no authentication or authorisation (deliberate).
 
+### Seed data (local demos)
+
+Does **not** run on startup. After Compose is up and the app has migrated once:
+
+```bash
+./scripts/seed.sh
+```
+
+Sample members: `sam@example.com` (STANDARD), `alex@example.com` (PREMIUM).  
+Checkout-ready barcodes: `BIB-000001`, `BIB-000002`, `BIB-000003`.  
+`BIB-000004` is already on loan to Sam — return loan id `44444444-4444-4444-4444-444444444402`.  
+History: `GET /api/members/{samMemberId}/history` (look up Sam’s id with `GET /api/members`).
+
+Re-running the script is safe (same IDs are skipped).
+
 ## Local CI (before push)
 
 `compileKotlin` only fails on **real Kotlin compile errors** (syntax/types).
