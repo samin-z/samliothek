@@ -1,6 +1,7 @@
 # Samliothek
 
-Library lending service — modular monolith. See [PROJECT.md](PROJECT.md) for the contract.
+Library lending service — modular monolith. See [PROJECT.md](PROJECT.md) for the contract
+and [docs/adr](docs/adr/README.md) for architecture decisions.
 
 ## Stack
 
